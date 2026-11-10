@@ -4,4 +4,5 @@
 - [Dotfiles](Dotfiles)
 - [Login screen](Login-screen)
 - [Scripts](Scripts)
+- [Boot time](Boot-time)
 - [Development](Development)

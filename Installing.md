@@ -19,6 +19,7 @@ Runs from the live ISO, booted in UEFI mode. It erases the disk you pick and fol
 
 - GPT with a 1 GiB EFI system partition at `/boot`, the rest Btrfs with `@`, `@home`, `@log` and `@pkg` subvolumes, zstd compressed
 - swap on zram, systemd-boot, NetworkManager, CPU microcode
+- a short boot: no boot menu wait, an initramfs that only finds the root, a quiet kernel ([Boot time](Boot-time))
 - graphics drivers for the GPUs it finds: `nvidia-open` and `libva-nvidia-driver` for NVIDIA Turing and newer, plus the session variables Hyprland's wiki asks for when that is the only GPU
 - your user, with sudo through `wheel`. Any free name but `greeter`, which the login screen runs as
 - the keymap you pick, which is also the desktop's and the login screen's keyboard layout, as `localectl set-keymap` would make it
@@ -27,7 +28,7 @@ It asks every question first, and changes nothing until you confirm the disk. Sk
 
 ## Phase 2: the desktop
 
-Installs `packages/core.txt`: Hyprland (started through uwsm), Quickshell, PipeWire, greetd and the apps the dotfiles use. Enables NetworkManager, Bluetooth, power-profiles-daemon, reflector's weekly mirrorlist refresh, the Wi-Fi rules of your time zone's country, the polkit agent and the SSH agent (gcr-ssh-agent). From the ISO it installs into `/mnt`, on an installed system through sudo.
+Installs `packages/core.txt`: Hyprland (started through uwsm), Quickshell, PipeWire, greetd and the apps the dotfiles use. Enables NetworkManager, Bluetooth, power-profiles-daemon, reflector's weekly mirrorlist refresh, the Wi-Fi rules of your time zone's country, the polkit agent and the SSH agent (gcr-ssh-agent). Masks systemd's TPM measurements, unless a disk holds a LUKS volume ([Boot time](Boot-time)). From the ISO it installs into `/mnt`, on an installed system through sudo.
 
 ## Phase 3: your packages
 
@@ -41,7 +42,7 @@ Clones [Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles) in
 
 - masks other notification daemons, which D-Bus would otherwise start in the shell's place
 - renders the default theme, Oxocarbon-Dark, for kitty, nvim, Qt and GTK apps and the shell
-- installs the dotfiles' system files (`scripts/install-system.sh`: udev rules, pacman hooks, and root's copy of the login screen's installer)
+- installs the dotfiles' system files (`scripts/install-system.sh`: udev rules, pacman hooks, the drop-ins that keep the session's services out of the login screen, and root's copy of the login screen's installer)
 - installs the [login screen](Login-screen) and enables greetd, unless another display manager is enabled
 - where fprintd finds a fingerprint reader, offers to enroll a finger and lets sudo take one; the lock screen takes it too, while logging in stays with the password, which unlocks the keyring
 - makes zsh your login shell

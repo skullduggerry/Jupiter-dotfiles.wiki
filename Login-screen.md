@@ -14,6 +14,8 @@ sudo systemctl enable greetd
 
 It takes over at the next boot.
 
+Its session runs Hyprland, the greeter and D-Bus, and nothing else: `install-system.sh` gives the portals, PipeWire and the polkit agent a drop-in that skips them for the `greeter` user ([Boot time](Boot-time)).
+
 ## Updating it
 
 Settings → Lock Screen → Apply reinstalls it with your current wallpaper, theme and choices. Apply runs *root's* copy of the installer (in `/usr/local/lib/jupiter/greeter`) through pkexec, which reads your clone as you. Only what runs as root comes from that copy: greetd's config and the PAM stacks. So after changing those in the repo, run `sudo scripts/install-system.sh` again (or `sudo scripts/install-greeter.sh` to install straight from the repo). Everything else is read from your clone at each Apply.

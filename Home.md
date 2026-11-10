@@ -17,6 +17,7 @@ This wiki is the three repos' shared documentation. Each README says how to get 
 - [Dotfiles](Dotfiles): what phase 4 sets up, the folders, wallpapers and themes
 - [Login screen](Login-screen): the greeter, how it is installed and how to switch back
 - [Scripts](Scripts): the dotfiles' scripts and when to run them
+- [Boot time](Boot-time): what is set up to reach the login screen sooner, what it is worth, and how to undo it
 - [Development](Development): checking the repos, the hooks, the test suites, writing a test
 
 How the code itself is built, and the rules it follows, is in each repo's `.github/` folder, next to the code it describes.
