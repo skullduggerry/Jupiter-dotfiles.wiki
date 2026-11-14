@@ -13,12 +13,14 @@ Phase 2 installs the programs the Jupiter desktop is made of and switches on the
    - Runs: `systemctl enable NetworkManager bluetooth power-profiles-daemon reflector.timer`.
 5. **Two services are switched on for every user's desktop session**: the agent that shows password prompts when a program needs administrator rights, and the SSH agent that remembers your SSH keys.
    - Runs: `systemctl --global enable hyprpolkitagent gcr-ssh-agent.socket`.
-6. **Unencrypted system only: systemd's TPM bookkeeping is switched off.** At every boot systemd records what was started in the TPM chip. Only a disk that is unlocked by the TPM needs that record, and it costs about half a second per boot, so on a system without an encrypted disk the ten services that do it are disabled. If any disk holds an encrypted (LUKS) volume, this step is skipped. See [Boot time](Boot-time).
+6. **The folders a new home folder gets are chosen**: only `Downloads` and `Screenshots`. Normally a new user also gets `Documents`, `Music`, `Pictures` and so on. Jupiter leaves those out on purpose, so that their names stay free for folders you sync from elsewhere, for example links to your Nextcloud folders. `Screenshots` is set as the pictures folder, which is where the screenshot tool saves. The two folders are created the first time you log in, not now.
+   - Writes: `/etc/xdg/user-dirs.defaults`, with the lines `DOWNLOAD=Downloads` and `PICTURES=Screenshots`.
+7. **Unencrypted system only: systemd's TPM bookkeeping is switched off.** At every boot systemd records what was started in the TPM chip. Only a disk that is unlocked by the TPM needs that record, and it costs about half a second per boot, so on a system without an encrypted disk the ten services that do it are disabled. If any disk holds an encrypted (LUKS) volume, this step is skipped. See [Boot time](Boot-time).
    - Runs: `systemctl mask` on the services listed at the end of this page.
-7. **The Wi-Fi country is set** to the country of your time zone, so the Wi-Fi card may use the channels and transmit power allowed there. This is skipped if the time zone belongs to no country, as `UTC` does.
+8. **The Wi-Fi country is set** to the country of your time zone, so the Wi-Fi card may use the channels and transmit power allowed there. This is skipped if the time zone belongs to no country, as `UTC` does.
    - Changes: the line `WIRELESS_REGDOM="<country code>"` is switched on in `/etc/conf.d/wireless-regdom`.
 
-A service is not switched on if its package was skipped in step 3.
+A service is not switched on if its package was skipped in step 3, and step 6 is skipped if `xdg-user-dirs` was.
 
 ## The packages
 
@@ -38,7 +40,7 @@ From `packages/core.txt`. This list is what the dotfiles need; your own addition
 | Fonts | `ttf-jetbrains-mono-nerd`, `noto-fonts`, `noto-fonts-emoji` |
 | Terminal shell and editor | `zsh`, `zsh-autosuggestions`, `zsh-history-substring-search`, `zsh-syntax-highlighting`, `neovim`, `git`, `unzip` |
 
-## The services switched off in step 6
+## The services switched off in step 7
 
 `systemd-tpm2-setup-early.service`, `systemd-tpm2-setup.service`, `systemd-pcrphase-initrd.service`, `systemd-pcrphase-sysinit.service`, `systemd-pcrphase.service`, `systemd-pcrmachine.service`, `systemd-pcrproduct.service`, `systemd-pcrlogin@.service`, `systemd-pcrnvdone.service`, `systemd-pcrosseparator.service`.
 

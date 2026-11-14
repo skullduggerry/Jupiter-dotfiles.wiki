@@ -1,6 +1,6 @@
 # Phase 4: the dotfiles
 
-Phase 4 turns the installed packages into the Jupiter desktop. It fetches [Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles), links its configuration into your home folder, installs the login screen, offers to enrol a fingerprint, and, on an encrypted system, sets the disk up to unlock by itself at boot. You run it as your own user on the installed system. It is safe to run again at any time: it only does what is still missing. The code is in `jupiter/phase4.py`, `jupiter/keyring.py` and `jupiter/tpm.py`.
+Phase 4 turns the installed packages into the Jupiter desktop. It fetches [Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles), links its configuration into your home folder, installs the login screen, offers to enrol a fingerprint, and, on an encrypted system, sets the disk up to unlock by itself at boot. You run it as your own user on the installed system. It is safe to run again at any time: it only does what is still missing. Several steps use `sudo`, so you are asked for your own password a few times along the way. The code is in `jupiter/phase4.py`, `jupiter/keyring.py` and `jupiter/tpm.py`.
 
 > [!NOTE]
 > On an encrypted system, phase 4 may have to be run more than once, with a reboot in between: it cannot set up the TPM unlock until Secure Boot is switched on with the system's own keys. Each run tells you exactly what to do next. The usual sequence is under "Unlocking the disk with the TPM" below.
@@ -54,6 +54,8 @@ Steps 16 and 17 are done whenever there is a reader, even if you said no in step
 
 This part only happens on an encrypted system, and it comes last. Its aim is that the disk unlocks by itself at boot, on this computer, as long as nobody has tampered with how it boots. Until it succeeds, the disk simply asks for its passphrase at every boot. [Disk encryption](Disk-encryption) explains the idea.
 
+When it goes through, you are asked three things, in this order: the disk's passphrase (step 22), the disk's passphrase a second time (step 24), and where to write a header backup (step 25).
+
 19. **The installer finds the encrypted system partition.** If the system is not encrypted, phase 4 ends here.
 20. **It checks for a TPM 2.0 chip.** If there is none, it says so and ends: the passphrase keeps unlocking the disk.
 21. **It checks that Secure Boot is ready.** It goes through the list below and stops at the first thing that is missing, telling you what to do. After doing it, run phase 4 again.
@@ -77,7 +79,7 @@ This part only happens on an encrypted system, and it comes last. Its aim is tha
 > [!WARNING]
 > The recovery key in step 24 is shown once and stored nowhere. Write it down or photograph it, and keep it away from this computer.
 
-**The usual sequence on a fresh encrypted install.** If the firmware was in Setup Mode during phase 1, the keys are already enrolled: reboot into the firmware's setup, make sure Secure Boot is switched on, start the system, and run phase 4. It binds the TPM in one go, or asks for one more reboot (step 23). If the firmware was not in Setup Mode, the first run of phase 4 stops at step 21 and tells you what to change in the firmware's setup.
+**The usual sequence on a fresh encrypted install.** If the firmware was in Setup Mode during phase 1, the keys are already enrolled and there is nothing to do in the firmware's setup: start the system and run phase 4. It binds the TPM in one go, or asks for one more reboot (step 23). Only if step 21 reports that Secure Boot is switched off do you need to go into the firmware's setup and switch it on. If the firmware was not in Setup Mode during phase 1, the first run of phase 4 stops at step 21 and tells you what to change there.
 
 ```bash
 ~/Jupiter-installer/bootstrap.sh 4

@@ -35,6 +35,18 @@ Phase 1 is the exception: if a base package cannot be installed there, the insta
 **`Failed to install, skipping: paru <all AUR packages>`**
 paru, the program that installs AUR packages, was not built: you answered no to `Build and install paru from it?`, or its download or build failed. Building it needs about 4 GB of memory, counting swap. Run phase 3 again to retry.
 
+## Messages you can ignore
+
+These appear during a normal install. They look like warnings or errors, but nothing is wrong and there is nothing to do.
+
+| Message | Where | Why it is harmless |
+|---|---|---|
+| `==> WARNING: Possibly missing firmware for module: 'xhci_pci_renesas'` (also `qat_6xxx` and others) | Whenever the boot image is built: in phase 1, in phase 4 on an encrypted system, and after kernel updates | The kernel has drivers for hardware you do not have, and says their firmware files are not installed. Hardware you do have is not affected |
+| `warning: <package> is up to date -- skipping` | Phases 2 and 3 | The package is already installed |
+| `==> WARNING: Using existing $srcdir/ tree` | AUR builds in phase 3 | The build reuses files it already downloaded |
+| Lines about debug symbols or a `-debug` package while a package is built | AUR builds in phase 3 | The build tool also makes a package of debugging data. It is not needed |
+| `libfakeroot internal error: payload not recognized!` | AUR builds in phase 3 | A known quirk of the build tool. The package is still built correctly |
+
 ## Phase 1
 
 | Message | What it means | What to do |
