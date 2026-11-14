@@ -50,7 +50,7 @@ All questions are asked first, before anything is changed. If you just press Ent
     - Runs: `mkfs.fat -F 32`.
 20. **The system partition is formatted** as Btrfs.
     - Runs: `mkfs.btrfs --force`.
-21. **Four Btrfs subvolumes are created**: `@` for the system, `@home` for home folders, `@log` for logs and `@pkg` for pacman's package cache. Keeping them apart means a snapshot of the system does not include your files, the logs or the cache.
+21. **Four Btrfs subvolumes are created**: `@` for the system, `@home` for home folders, `@log` for logs and `@pkg` for pacman's package cache. This is the layout Arch's own installer, archinstall, uses. Keeping them apart means a snapshot of the system does not include your files, the logs or the cache.
     - Runs: `btrfs subvolume create`.
 22. **The subvolumes are mounted** under `/mnt`, where the new system is built, with zstd compression: `@` at `/mnt`, `@home` at `/mnt/home`, `@log` at `/mnt/var/log` and `@pkg` at `/mnt/var/cache/pacman/pkg`.
     - Runs: `mount --mkdir -o compress=zstd,subvol=<name>` for each.
@@ -122,7 +122,7 @@ These commands run inside the new system, through `arch-chroot`.
 
 ## Making it bootable
 
-49. **Encrypted system only: Secure Boot keys are created** for this system, with `sbctl create-keys`. They are stored on the encrypted disk.
+49. **Encrypted system only: Secure Boot keys are created** for this system, with `sbctl create-keys`. They are kept in `/var/lib/sbctl`, which is on the encrypted disk.
 50. **Encrypted system, and the firmware is in Setup Mode: the keys are enrolled** in the firmware, together with Microsoft's, which are needed for Windows and for the firmware of graphics cards. From then on the firmware only starts software signed with one of these keys. If the firmware is not in Setup Mode this step is skipped, and [phase 4](Phase-4-Dotfiles) tells you what to do. If enrolling fails, the installer warns and goes on.
     - Runs: `sbctl enroll-keys --microsoft`.
 51. **Encrypted system only: the boot loader is signed** with the new keys. sbctl remembers this and signs it again after every update.
