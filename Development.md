@@ -46,6 +46,17 @@ Each repo is linted with its own settings (`pyproject.toml`, `.editorconfig`, `.
 
 Each test runs in a process of its own, as many at once as there are CPUs, the slowest first (the times are kept in `~/.cache/jupiter-testing/`). Linting and testing all three repos takes under 20 seconds on 16 cores.
 
+## The installer in a virtual machine
+
+`check.sh` runs the installer's phases against stand-ins. Jupiter-testing can also install Jupiter for real in a virtual machine with Secure Boot firmware and a TPM, and check what a person would see: the encrypted boot, the TPM unlock and what defeats it, data disks, a foreign disk left alone, and the [conversion of an existing install](Disk-encryption#an-existing-install). It is not part of `check.sh`, since an install takes minutes:
+
+```bash
+scripts/vm.sh               # every scenario in vm/test_install.py
+scripts/vm.sh -k Before     # the scenarios matching a pattern
+```
+
+It needs `qemu-system-x86`, `swtpm` and `edk2-ovmf` (in the installer's `packages/pacman.txt`), `/dev/kvm`, and the Arch ISO at `~/.cache/jupiter-testing/archlinux-x86_64.iso` or `JUPITER_ISO`; without them the scenarios are skipped, naming what is missing. Each install is kept in `~/.cache/jupiter-testing/vm` until the installer changes.
+
 ## Writing a test
 
 Everything runs against stand-ins in temporary folders: a command by a script on a PATH of the test's own, the network by a loopback server, PAM by a sandbox, greetd by a socket. Nothing on the machine changes, and nothing reaches the network but loopback.

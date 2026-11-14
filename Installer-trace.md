@@ -208,12 +208,13 @@ Your user, on the installed system. The lists are yours to change ([Customising]
 
 | # | Step | Command or file | Leaves |
 |---|---|---|---|
-| 3.1 | Read the AUR list. If it names anything, `base-devel` and `git` join step 3.3 | `packages/aur.txt` | |
+| 3.1 | Read the AUR list. If it names anything, `base-devel` and `git` join step 3.4 | `packages/aur.txt` | |
 | 3.2 | Update the system | `sudo pacman -Syu --noconfirm` | Every package current |
-| 3.3 | Install your packages from the official repositories | `sudo pacman -S --needed --noconfirm`, with `packages/pacman.txt` | The packages in the table below, less any that failed ([When a package fails](Installing#when-a-package-fails)) |
-| 3.4 | Where `kdeconnect` is in the list and was not skipped, and `ufw` is installed: let KDE Connect in from local networks only. Neither list installs `ufw` | `sudo ufw allow from <network> to any app KDEConnect`, for `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `fe80::/10` | Four firewall rules |
-| 3.5 | Where there are AUR packages and no `paru`: fetch paru, print its PKGBUILD and ask `Build and install paru from it? [y/N]` | `git clone https://aur.archlinux.org/paru.git` into a temporary folder, then `makepkg --syncdeps --install --noconfirm` | `paru`. If the clone or the build fails, or the answer is not `y`: paru and every AUR package are skipped, and the phase ends here |
-| 3.6 | Install each AUR package, one at a time. paru shows its PKGBUILD for review and asks before building | `paru --sync --aur --needed <package>` | The packages of `packages/aur.txt`, less any that failed |
+| 3.3 | Where a package of the list is in no enabled repository (`steam`) and `[multilib]` is commented out, as a fresh install has it: enable `[multilib]`, then update again, so no repository is newer than the others | `pacman -Slq`; `[multilib]` and its `Include` line uncommented in `/etc/pacman.conf`, installed with `sudo install -b -m 0644`; `sudo pacman -Syu --noconfirm` | `[multilib]` enabled; the old file kept as `/etc/pacman.conf~` |
+| 3.4 | Install your packages from the official repositories | `sudo pacman -S --needed --noconfirm`, with `packages/pacman.txt` | The packages in the table below, less any that failed ([When a package fails](Installing#when-a-package-fails)) |
+| 3.5 | Where `kdeconnect` is in the list and was not skipped, and `ufw` is installed: let KDE Connect in from local networks only. The firewall is not turned on: that, and its other rules, are yours (`sudo ufw enable`) | `sudo ufw allow from <network> to any app KDEConnect`, for `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `fe80::/10` | Four firewall rules |
+| 3.6 | Where there are AUR packages and no `paru`: fetch paru, print its PKGBUILD and ask `Build and install paru from it? [y/N]` | `git clone https://aur.archlinux.org/paru.git` into a temporary folder, then `makepkg --syncdeps --install --noconfirm` | `paru`. If the clone or the build fails, or the answer is not `y`: paru and every AUR package are skipped, and the phase ends here |
+| 3.7 | Install each AUR package, one at a time. paru shows its PKGBUILD for review and asks before building | `paru --sync --aur --needed <package>` | The packages of `packages/aur.txt`, less any that failed |
 
 ### Official packages
 
@@ -221,9 +222,11 @@ Your user, on the installed system. The lists are yours to change ([Customising]
 
 | For | Packages |
 |---|---|
-| Apps | `docker`, `nextcloud-client`, `zed`, `obsidian`, `keepassxc`, `prismlauncher`, `btop`, `fastfetch` |
+| Apps | `docker`, `nextcloud-client`, `zed`, `obsidian`, `keepassxc`, `prismlauncher`, `btop`, `fastfetch`, `steam`, `mpv`, `android-tools` |
 | KDE Connect, and what it needs outside Plasma | `kdeconnect`, `sshfs`, `oxygen-sounds` |
+| A firewall, left for you to turn on | `ufw` |
 | What the [checks](Development) run | `ruff`, `mypy`, `python-types-python-dateutil`, `python-coverage`, `shellcheck`, `shfmt`, `stylua`, `lua-language-server` |
+| What Jupiter-testing's `scripts/vm.sh` installs Jupiter in: a virtual machine with Secure Boot firmware and a TPM | `qemu-system-x86`, `swtpm`, `edk2-ovmf` |
 
 ### AUR packages
 
@@ -232,7 +235,7 @@ Your user, on the installed system. The lists are yours to change ([Customising]
 | For | Packages |
 |---|---|
 | The dotfiles' theme | `wallust` |
-| Apps | `onlyoffice-bin`, `brave-origin-bin`, `vesktop-bin` |
+| Apps | `onlyoffice-bin`, `brave-origin-bin`, `vesktop-bin`, `claude-desktop`, `revanced-cli-bin` |
 | KDE Connect's remote input | `hypr-kdeconnect-fix-git` |
 
 ## Phase 4: the dotfiles
