@@ -12,7 +12,9 @@ This wiki is the three repos' shared documentation. Each README says how to get 
 
 ## Pages
 
-- [Installing](Installing): what each phase does, and what happens when a package fails
+- [Installing](Installing): running the installer, the four phases at a glance, and what happens when a package fails
+  - [Installer trace](Installer-trace): every step of `bootstrap.sh` and the four phases, in order
+- [Disk encryption](Disk-encryption): how the encrypted disk, Secure Boot, the TPM and the fingerprint fit together, and a checklist for real hardware with the way back from each step
 - [Customising](Customising): forking the installer and the dotfiles, and keeping up with upstream
 - [Dotfiles](Dotfiles): what phase 4 sets up, the folders, wallpapers and themes
 - [Login screen](Login-screen): the greeter, how it is installed and how to switch back

@@ -16,9 +16,13 @@ It takes over at the next boot.
 
 Its session runs Hyprland, the greeter and D-Bus, and nothing else: `install-system.sh` gives the portals, PipeWire and the polkit agent a drop-in that skips them for the `greeter` user ([Boot time](Boot-time)).
 
+## Logging in with a finger
+
+Where fprintd finds a reader, the field says "Password, or Enter for a finger": Enter on the empty field asks the reader, and a typed password never waits on it. Phase 4 offers to enroll a finger. On an [encrypted disk](Disk-encryption) the login keyring is kept unencrypted, so it opens after a finger too; on an unencrypted one, a finger logs in with the keyring locked.
+
 ## Updating it
 
-Settings → Lock Screen → Apply reinstalls it with your current wallpaper, theme and choices. Apply runs *root's* copy of the installer (in `/usr/local/lib/jupiter/greeter`) through pkexec, which reads your clone as you. Only what runs as root comes from that copy: greetd's config and the PAM stacks. So after changing those in the repo, run `sudo scripts/install-system.sh` again (or `sudo scripts/install-greeter.sh` to install straight from the repo). Everything else is read from your clone at each Apply.
+Settings → Lock Screen → Apply reinstalls it with your current wallpaper, theme and choices. Apply runs *root's* copy of the installer (in `/usr/local/lib/jupiter/greeter`) through pkexec, which reads your clone as you. Only what runs as root comes from that copy: greetd's config, the PAM stacks and their fingerprint helper. So after changing those in the repo, run `sudo scripts/install-system.sh` again (or `sudo scripts/install-greeter.sh` to install straight from the repo). Everything else is read from your clone at each Apply.
 
 ## Switching back
 

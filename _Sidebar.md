@@ -1,5 +1,7 @@
 - [Home](Home)
 - [Installing](Installing)
+  - [Installer trace](Installer-trace)
+- [Disk encryption](Disk-encryption)
 - [Customising](Customising)
 - [Dotfiles](Dotfiles)
 - [Login screen](Login-screen)
