@@ -1,58 +1,105 @@
 # Installing
 
-[Jupiter-installer](https://codeberg.org/skullduggery/Jupiter-installer) installs Arch Linux and the desktop in four phases. This page is the overview; [Installer trace](Installer-trace) lists every step of every phase, in the order the code runs it. Preparing the firmware and the live ISO is in the installer's [README](https://codeberg.org/skullduggery/Jupiter-installer#installing); the encrypted disk has a page of its own, [Disk encryption](Disk-encryption).
+[Jupiter-installer](https://codeberg.org/skullduggery/Jupiter-installer) turns an empty disk into Arch Linux with the Jupiter desktop. It works in four phases: the first two run from the Arch live USB stick, the last two after the first reboot, as your own user. This page says what to prepare, how to start it and what each phase is for. Each phase then has a page of its own that lists every step in the order it happens.
+
+## The phases at a glance
+
+| Phase | What it does | Who runs it, and where | Every step |
+|---|---|---|---|
+| 1 | Erases the disk you pick and installs a bootable Arch Linux on it, encrypted unless you say no | root, on the Arch live ISO | [Phase 1: the base system](Phase-1-Base-system) |
+| 2 | Installs the desktop's packages and turns on the services they need | root, on the live ISO, straight after phase 1 | [Phase 2: the desktop](Phase-2-Desktop) |
+| 3 | Installs your own choice of packages, including ones from the AUR | you, on the installed system after rebooting | [Phase 3: your packages](Phase-3-Packages) |
+| 4 | Fetches the dotfiles and sets up everything around them: login screen, fingerprint, and unlocking the disk with the TPM | you, on the installed system | [Phase 4: the dotfiles](Phase-4-Dotfiles) |
+
+If something stops or warns along the way, [Installer troubleshooting](Installer-troubleshooting) explains every message the installer can print.
+
+## Before you start
+
+1. **Decide about encryption.** By default the system disk is encrypted and, once everything is set up, opens by itself at boot on this computer only. For that to work, the computer needs a TPM 2.0 chip and Secure Boot. [Disk encryption](Disk-encryption) explains how it works. Without them the installer still encrypts, and you type a passphrase at every boot.
+2. **Put the firmware into Setup Mode** if you want the disk to open by itself. Open the firmware's setup (the "BIOS"), find the Secure Boot page and erase or clear its keys, leaving Secure Boot itself enabled. The installer then enrols its own keys. If you skip this, the install still works, and phase 4 tells you later what is left to do.
+3. **Boot the [Arch ISO](https://archlinux.org/download/) in UEFI mode** and connect to the internet. For Wi-Fi, use `iwctl`.
+4. **Load your keyboard layout** if it is not a US one, so that the passwords you type now are the ones you will type later. For a German keyboard, for example:
+
+   ```bash
+   loadkeys de-latin1
+   ```
+
+> [!WARNING]
+> Phase 1 erases the whole disk you choose. It asks every question first and changes nothing until you confirm, but after that there is no way back. Back up anything you want to keep.
 
 ## Running it
 
-From the live ISO, as root, for phases 1 and 2:
+**On the live ISO**, as root. This runs phases 1 and 2:
 
 ```bash
 curl -fsSL https://codeberg.org/skullduggery/Jupiter-installer/raw/branch/main/bootstrap.sh | bash
 ```
 
-After rebooting, as your user, for phases 3 and 4:
+When it finishes it tells you to reboot. Take the USB stick out and reboot:
+
+```bash
+reboot
+```
+
+**On the installed system**, log in as the user you created. At this point there is no desktop yet, only a text login. The installer left a copy of itself in your home folder. This runs phases 3 and 4:
 
 ```bash
 ~/Jupiter-installer/bootstrap.sh
 ```
 
-Any phases, in the order given:
+Reboot once more, and the login screen and the desktop come up.
+
+**A single phase**, or several in the order you name them:
 
 ```bash
 ~/Jupiter-installer/bootstrap.sh 4
 ```
 
-`bootstrap.sh` fetches or updates the installer, then runs `python3 -m jupiter` with the same arguments ([trace](Installer-trace#bootstrap)). In a clone, `python3 -m jupiter [phase ...]` runs phases without updating.
+**On an Arch system you installed yourself**, skip phase 1. Clone the installer and run the other three as your own user:
 
-## The four phases
+```bash
+git clone https://codeberg.org/skullduggery/Jupiter-installer.git ~/Jupiter-installer
+```
 
-| Phase | What | Run by | From | Asks | Trace |
-|---|---|---|---|---|---|
-| 1 | The base system: erases the disk you pick, then Btrfs (on LUKS2 unless you decline), systemd-boot, on an encrypted system one signed kernel image and Secure Boot keys of its own, swap on zram, drivers and your user. Other empty disks only if you choose them, as encrypted data disks | root | the live ISO, in UEFI mode | disk, whether to encrypt it, a passphrase, each empty disk for data, hostname, user, two passwords, time zone, locale, keymap, then to confirm | [Phase 1](Installer-trace#phase-1-the-base-system) |
-| 2 | The desktop: `packages/core.txt` and its services | root, into `/mnt`; or your user, through sudo | the live ISO; or an installed Arch | nothing | [Phase 2](Installer-trace#phase-2-the-desktop) |
-| 3 | Your packages: `packages/pacman.txt`, with `[multilib]` enabled where one needs it, and `packages/aur.txt` through paru | your user | the installed system | to build paru, then paru's own reviews | [Phase 3](Installer-trace#phase-3-your-packages) |
-| 4 | The dotfiles: cloned, linked into place, with the login screen, a fingerprint and zsh. On an encrypted system also an unencrypted login keyring, and last the TPM bound to open the disk, or what is still missing for it | your user | the installed system | to enroll a finger, where there is a reader; on an encrypted system, to store the keyring unencrypted, the disk's passphrase, and where to write a header backup | [Phase 4](Installer-trace#phase-4-the-dotfiles) |
+```bash
+~/Jupiter-installer/bootstrap.sh 2 3 4
+```
 
-With no phase named, the live ISO runs 1 and 2 and an installed system runs 3 and 4. Phases 3 and 4 refuse to run as root.
+## What happens when you start it
 
-Skip phase 1 if you install Arch by hand or with archinstall: clone the installer and run `bootstrap.sh 2 3 4` as your user. A system that phase 1 installed before it encrypted can be [encrypted in place](Disk-encryption#an-existing-install).
+These steps run every time, before any phase.
+
+`bootstrap.sh` fetches the installer and starts it:
+
+1. **It decides where the installer lives.** If you ran `bootstrap.sh` from a copy of the installer, that copy is used. If you piped it from `curl`, there is no copy yet, and it will go into your home folder (`/root/Jupiter-installer` on the live ISO).
+2. **It installs git if git is missing**, which is the case on the live ISO, with `pacman -Sy --noconfirm git`.
+3. **It fetches the installer, or updates it.** An existing copy is updated with `git pull --ff-only`. If that fails, for example because you are offline, it says so and uses the copy as it is. If there is no copy, it runs `git clone`.
+4. **It starts the installer** with `python3 -m jupiter`, passing on the phase numbers you gave.
+
+The installer itself then:
+
+5. **Works out which phases to run.** The ones you named, in that order. If you named none: 1 and 2 on the live ISO, 3 and 4 anywhere else.
+6. **Refuses to run phase 3 or 4 as root.** They set up your own home folder, so they must run as you.
+7. **Runs each phase in turn**, printing `==> Phase 1` and so on before each.
+8. **Stops at the first command that fails**, printing `Failed:` and the command. Later phases do not run, and nothing that was already done is undone. See [Installer troubleshooting](Installer-troubleshooting).
+9. **Lists the packages it had to skip**, if any, at the very end.
+10. **On the live ISO, tells you to reboot** and run `~/Jupiter-installer/bootstrap.sh`. It does not reboot by itself.
+
+> [!NOTE]
+> `bootstrap.sh check`, `bootstrap.sh lint` and `bootstrap.sh test` do none of this. They run the project's checks instead, which [Development](Development) describes.
 
 ## Running a phase again
 
-| Phase | Again |
-|---|---|
-| 1 | Starts over: it erases the disk again |
-| 2, 3 | Updates the system (`pacman -Syu`) and installs what is missing from the lists |
-| 4 | Updates the dotfiles, links what is not yet linked, and installs the system files and the login screen afresh. On an encrypted system it binds the TPM once what was missing is there, and again after a firmware update changed what it is bound to |
+Phases 2, 3 and 4 can be run again at any time.
 
-## When a package fails
+- **Phase 1** starts over and erases the disk again.
+- **Phases 2 and 3** update the system and install whatever is missing from the package lists.
+- **Phase 4** updates the dotfiles, adds links that are missing, and installs the login screen again with your current wallpaper and theme. On an encrypted system it also sets up the TPM unlock again if a firmware update broke it.
 
-Phases 2 and 3 install a list in one pacman transaction. If that fails, each package is tried on its own, and those that still fail (gone from the repositories, a broken AUR build) are skipped instead of stopping the install. The installer names them when it happens and again at the end, so you can install them later. A service is not enabled when its package was skipped.
+## Making it your own
 
-Phase 1's `pacstrap` is not covered by this: a package that fails there stops the install.
+The package lists and the dotfiles are meant to be changed. [Customising](Customising) says how to fork the installer and point it at your own dotfiles.
 
-Building paru in phase 3 takes about 4 GB of memory, swap included. If the build fails, for that or any other reason, phase 3 skips the AUR packages and names them.
+---
 
-## When a command fails
-
-Any other command that fails stops the installer with `Failed: <the command>`, and the phases after it do not run. Nothing is rolled back: fix the cause and run the phase again.
+Next: [Phase 1: the base system](Phase-1-Base-system)

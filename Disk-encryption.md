@@ -1,21 +1,21 @@
 # Disk encryption
 
-Unless you decline it, the installer puts the system on an encrypted disk that opens by itself at boot on this computer and nowhere else. This page says how the pieces fit together, and how to roll it out on real hardware, step by step, with the way back from each step. Each piece links to the [Installer trace](Installer-trace) step that sets it up.
+Unless you decline it, the installer puts the system on an encrypted disk that opens by itself at boot on this computer and nowhere else. This page says how the pieces fit together, and how to roll it out on real hardware, step by step, with the way back from each step. Each piece links to the installer step that sets it up.
 
 ## How it fits together
 
-| Piece | What it does | Set up by |
+| Piece | What it does | Where the installer sets it up |
 |---|---|---|
-| LUKS2 on the root partition | Everything but the EFI system partition is encrypted. A passphrase always opens it | [Phase 1](Installer-trace#disk), 1.18 |
-| A systemd initramfs | Opens the root at boot, and asks for the passphrase in your console keymap, on any keyboard. It has no shell, and its emergency shell is locked: a volume that will not open stops the boot | [Phase 1](Installer-trace#settings), 1.24 and 1.41 |
-| One signed kernel image | Kernel, initramfs and kernel command line in one file, `/boot/EFI/Linux/arch-linux.efi`, signed each time mkinitcpio builds it. The bare kernel is never signed | [Phase 1](Installer-trace#boot-loader), 1.30, 1.31 and 1.55 |
-| Secure Boot keys of the system's own | The firmware starts only what these keys signed: systemd-boot and that image. Microsoft's keys are enrolled beside them, for Windows and for graphics cards' firmware | [Phase 1](Installer-trace#boot-loader), 1.49 to 1.51, or [phase 4](Installer-trace#tpm-unlock), 4.21 |
-| A TPM slot | The TPM gives the disk's key only while Secure Boot's state and keys are unchanged (PCR 7) and before any volume has been opened in this boot (PCR 15 still zero). So the disk opens with nothing typed, for this signed image alone | [Phase 4](Installer-trace#tpm-unlock), 4.22 |
-| A fixed volume key | The initramfs refuses a volume that is not this one, so a disk put in its place never gets a passphrase typed into it | [Phase 4](Installer-trace#tpm-unlock), 4.23 |
-| A recovery key and a header backup | The recovery key opens the disk where the TPM will not and the passphrase is forgotten. The header backup is the only way back from a damaged LUKS header | [Phase 4](Installer-trace#tpm-unlock), 4.24 and 4.25 |
-| Data disks | Other empty disks, only if you choose them: encrypted with the same passphrase, and opened at boot by a key file kept on the encrypted system | [Phase 1](Installer-trace#data-disks), 1.32 to 1.36 |
-| An unencrypted login keyring | The disk under it is encrypted, so the keyring opens however you logged in, a finger included | [Phase 4](Installer-trace#login-keyring), 4.10 to 4.13 |
-| A fingerprint | Logs in (Enter on an empty password field), unlocks, and answers sudo and polkit | [Phase 4](Installer-trace#fingerprint-and-shell), 4.14 to 4.17 |
+| LUKS2 on the root partition | Everything but the EFI system partition is encrypted. A passphrase always opens it | [Phase 1](Phase-1-Base-system#preparing-the-disk), step 18 |
+| A systemd initramfs | Opens the root at boot, and asks for the passphrase in your console keymap, on any keyboard. It has no shell, and its emergency shell is locked: a volume that will not open stops the boot | [Phase 1](Phase-1-Base-system#settings-written-before-the-packages), steps 24 and 41 |
+| One signed kernel image | Kernel, initramfs and kernel command line in one file, `/boot/EFI/Linux/arch-linux.efi`, signed each time mkinitcpio builds it. The bare kernel is never signed | [Phase 1](Phase-1-Base-system#making-it-bootable), steps 30, 31 and 55 |
+| Secure Boot keys of the system's own | The firmware starts only what these keys signed: systemd-boot and that image. Microsoft's keys are enrolled beside them, for Windows and for graphics cards' firmware | [Phase 1](Phase-1-Base-system#making-it-bootable), steps 49 to 51, or [phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), step 21 |
+| A TPM slot | The TPM gives the disk's key only while Secure Boot's state and keys are unchanged (PCR 7) and before any volume has been opened in this boot (PCR 15 still zero). So the disk opens with nothing typed, for this signed image alone | [Phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), step 22 |
+| A fixed volume key | The initramfs refuses a volume that is not this one, so a disk put in its place never gets a passphrase typed into it | [Phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), step 23 |
+| A recovery key and a header backup | The recovery key opens the disk where the TPM will not and the passphrase is forgotten. The header backup is the only way back from a damaged LUKS header | [Phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), steps 24 and 25 |
+| Data disks | Other empty disks, only if you choose them: encrypted with the same passphrase, and opened at boot by a key file kept on the encrypted system | [Phase 1](Phase-1-Base-system#data-disks), steps 32 to 36 |
+| An unencrypted login keyring | The disk under it is encrypted, so the keyring opens however you logged in, a finger included | [Phase 4](Phase-4-Dotfiles#the-login-keyring), steps 10 to 13 |
+| A fingerprint | Logs in (Enter on an empty password field), unlocks, and answers sudo and polkit | [Phase 4](Phase-4-Dotfiles#fingerprint-and-shell), steps 14 to 17 |
 
 Kernel lockdown (`lockdown=integrity`) is left off: it refuses Arch's `nvidia-open` modules, which are unsigned.
 
