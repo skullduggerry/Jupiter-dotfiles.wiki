@@ -1,6 +1,6 @@
 # Development
 
-Every repo is checked the same way, by [Jupiter-testing](https://codeberg.org/skullduggery/Jupiter-testing): the formatters, the linters, then the test suites. None of the three repos has checks of its own any more.
+Every repo is checked the same way, by [Jupiter-testing](https://github.com/skullduggerry/Jupiter-testing): the formatters, the linters, then the test suites. None of the three repos has checks of its own any more.
 
 ## Checking
 

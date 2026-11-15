@@ -46,7 +46,7 @@ Three more things build on the encrypted disk:
 
 ## An existing install
 
-A Jupiter system that was installed before the installer could encrypt can be encrypted where it is, without reinstalling. You do it from the Arch live ISO. The procedure lives in the installer's repository, where every command of it is tested automatically: [Encrypting an existing install](https://codeberg.org/skullduggery/Jupiter-installer/src/branch/main/docs/encrypt-an-existing-install.md).
+A Jupiter system that was installed before the installer could encrypt can be encrypted where it is, without reinstalling. You do it from the Arch live ISO. The procedure lives in the installer's repository, where every command of it is tested automatically: [Encrypting an existing install](https://github.com/skullduggerry/Jupiter-installer/blob/main/docs/encrypt-an-existing-install.md).
 
 ## Setting it up on a real computer
 
@@ -93,7 +93,7 @@ Do step 5 or step 6, not both.
    - If Windows is on another disk, that disk must be listed as `left alone`, and you must never be asked about it.
    - Way back: nothing on the disk you chose is kept. The other disks are untouched.
 
-6. **Encrypting an existing install in place.** Follow [Encrypting an existing install](https://codeberg.org/skullduggery/Jupiter-installer/src/branch/main/docs/encrypt-an-existing-install.md) from the ISO, one step at a time, checking each output it tells you to check.
+6. **Encrypting an existing install in place.** Follow [Encrypting an existing install](https://github.com/skullduggerry/Jupiter-installer/blob/main/docs/encrypt-an-existing-install.md) from the ISO, one step at a time, checking each output it tells you to check.
    - Way back: if its long step 3 is interrupted, it can be resumed with `cryptsetup reencrypt --resume-only`. Otherwise, the backup from step 1.
 
 ### First boot, and phase 4

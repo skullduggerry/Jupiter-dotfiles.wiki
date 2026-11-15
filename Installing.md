@@ -1,6 +1,6 @@
 # Installing
 
-[Jupiter-installer](https://codeberg.org/skullduggery/Jupiter-installer) turns an empty disk into Arch Linux with the Jupiter desktop. It works in four phases: the first two run from the Arch live USB stick, the last two after the first reboot, as your own user. This page says what to prepare, how to start it and what each phase is for. Each phase then has a page of its own that lists every step in the order it happens.
+[Jupiter-installer](https://github.com/skullduggerry/Jupiter-installer) turns an empty disk into Arch Linux with the Jupiter desktop. It works in four phases: the first two run from the Arch live USB stick, the last two after the first reboot, as your own user. This page says what to prepare, how to start it and what each phase is for. Each phase then has a page of its own that lists every step in the order it happens.
 
 ## The phases at a glance
 
@@ -29,7 +29,7 @@ There is no need to set your keyboard layout beforehand: phase 1 asks for it bef
 **On the live ISO**, as root. This runs phases 1 and 2:
 
 ```bash
-curl -fsSL https://codeberg.org/skullduggery/Jupiter-installer/raw/branch/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/skullduggerry/Jupiter-installer/main/bootstrap.sh | bash
 ```
 
 Phase 1 asks for your keyboard layout first, then which disk to install on. When phases 1 and 2 are done, it tells you to reboot. Take the USB stick out and reboot:
@@ -55,7 +55,7 @@ Reboot once more. The login screen appears, and after you log in, the desktop.
 **On an Arch system you installed yourself**, skip phase 1. Clone the installer and run the other three as your own user:
 
 ```bash
-git clone https://codeberg.org/skullduggery/Jupiter-installer.git ~/Jupiter-installer
+git clone https://github.com/skullduggerry/Jupiter-installer.git ~/Jupiter-installer
 ```
 
 ```bash

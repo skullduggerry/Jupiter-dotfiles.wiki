@@ -4,7 +4,7 @@ The core idea is customisation: the installer and the dotfiles are both meant to
 
 ## Forking
 
-1. Fork [Jupiter-installer](https://codeberg.org/skullduggery/Jupiter-installer) and [Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles) (and [Jupiter-testing](https://codeberg.org/skullduggery/Jupiter-testing), if you change what it checks).
+1. Fork [Jupiter-installer](https://github.com/skullduggerry/Jupiter-installer) and [Jupiter-dotfiles](https://github.com/skullduggerry/Jupiter-dotfiles) (and [Jupiter-testing](https://github.com/skullduggerry/Jupiter-testing), if you change what it checks).
 2. Point the installer at your forks: the URL in `bootstrap.sh`, and the ones in `jupiter/config.py`. Or set them in the environment:
 
    | Variable | What |

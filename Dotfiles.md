@@ -1,6 +1,6 @@
 # Dotfiles
 
-[Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles) is the desktop: Hyprland, a shell written in QML on Quickshell, and the configs of the apps around it. `.config/*` is linked into `~/.config/` by the installer's [phase 4](Phase-4-Dotfiles), so the clone in your home *is* the live session: Quickshell and Hyprland reload as soon as a file they loaded changes.
+[Jupiter-dotfiles](https://github.com/skullduggerry/Jupiter-dotfiles) is the desktop: Hyprland, a shell written in QML on Quickshell, and the configs of the apps around it. `.config/*` is linked into `~/.config/` by the installer's [phase 4](Phase-4-Dotfiles), so the clone in your home *is* the live session: Quickshell and Hyprland reload as soon as a file they loaded changes.
 
 ## Folders
 

@@ -4,9 +4,9 @@ Arch Linux with Hyprland and a desktop shell of its own, in three repos:
 
 | Repo | What |
 |---|---|
-| [Jupiter-installer](https://codeberg.org/skullduggery/Jupiter-installer) | Installs Arch and the desktop, in four phases |
-| [Jupiter-dotfiles](https://codeberg.org/skullduggery/Jupiter-dotfiles) | The desktop: the Quickshell shell, Hyprland, the theme and the apps' configs |
-| [Jupiter-testing](https://codeberg.org/skullduggery/Jupiter-testing) | The linters and tests of both, and the command that runs them |
+| [Jupiter-installer](https://github.com/skullduggerry/Jupiter-installer) | Installs Arch and the desktop, in four phases |
+| [Jupiter-dotfiles](https://github.com/skullduggerry/Jupiter-dotfiles) | The desktop: the Quickshell shell, Hyprland, the theme and the apps' configs |
+| [Jupiter-testing](https://github.com/skullduggerry/Jupiter-testing) | The linters and tests of both, and the command that runs them |
 
 This wiki is the three repos' shared documentation. Each README says how to get started; the pages here say how things work.
 
