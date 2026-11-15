@@ -6,11 +6,11 @@ Unless you say no during the install, Jupiter puts the whole system on an encryp
 
 The idea is a chain. The firmware only starts software you signed, that software is the only thing the TPM gives the disk's key to, and the key opens the disk. Break any link and the key stays locked away, and you fall back to typing the passphrase.
 
-1. **The disk is encrypted with LUKS2.** Everything except the small boot partition is encrypted. A passphrase you choose always unlocks it, whatever else is set up. (Set up in [phase 1](Phase-1-Base-system#preparing-the-disk), step 18.)
+1. **The disk is encrypted with LUKS2.** Everything except the small boot partition is encrypted. A passphrase you choose always unlocks it, whatever else is set up. (Set up in [phase 1](Phase-1-Base-system#preparing-the-disk), step 19.)
 
-2. **The system boots from one signed file.** The kernel, the early startup system (the initramfs) and the kernel's options are packed into a single file, `/boot/EFI/Linux/arch-linux.efi`, called a unified kernel image. It is signed every time it is rebuilt, for example after a kernel update. Because the options are inside the signed file, nobody can change them to get a root shell. The early startup system has no shell at all: if the disk does not unlock, the boot stops. (Phase 1, steps 24, 30, 31 and 55.)
+2. **The system boots from one signed file.** The kernel, the early startup system (the initramfs) and the kernel's options are packed into a single file, `/boot/EFI/Linux/arch-linux.efi`, called a unified kernel image. It is signed every time it is rebuilt, for example after a kernel update. Because the options are inside the signed file, nobody can change them to get a root shell. The early startup system has no shell at all: if the disk does not unlock, the boot stops. (Phase 1, steps 25, 31, 32 and 57.)
 
-3. **Secure Boot uses keys that belong to this system.** Secure Boot is the firmware feature that refuses to start unsigned software. The installer creates its own signing keys, kept in `/var/lib/sbctl` on the encrypted disk, and enrols them in the firmware. Microsoft's keys are enrolled next to them, because Windows and the firmware built into graphics cards are signed by Microsoft. From then on the firmware starts only the boot loader and the image from point 2. (Phase 1, steps 49 to 51, or [phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), step 21.)
+3. **Secure Boot uses keys that belong to this system.** Secure Boot is the firmware feature that refuses to start unsigned software. The installer creates its own signing keys, kept in `/var/lib/sbctl` on the encrypted disk, and enrols them in the firmware. Microsoft's keys are enrolled next to them, because Windows and the firmware built into graphics cards are signed by Microsoft. From then on the firmware starts only the boot loader and the image from point 2. (Phase 1, steps 51 to 53, or [phase 4](Phase-4-Dotfiles#unlocking-the-disk-with-the-tpm), step 21.)
 
 4. **The TPM holds a second key to the disk.** The TPM is a chip that keeps secrets and releases them only when the computer started the way it expects. It keeps a running record of each boot in numbered slots called PCRs. The disk's key is tied to two of them:
    - **PCR 7** records the state of Secure Boot and which keys are enrolled. If Secure Boot is switched off, or its keys are changed, PCR 7 is different and the TPM keeps the key.
@@ -24,7 +24,7 @@ The idea is a chain. The firmware only starts software you signed, that software
 
 Three more things build on the encrypted disk:
 
-- **Data disks.** Other empty disks can be encrypted too, if you choose them during the install. Each one is unlocked at boot by a key file that lives on the encrypted system disk, so it opens without a question, and your passphrase works as a fallback. (Phase 1, [steps 32 to 36](Phase-1-Base-system#data-disks).)
+- **Data disks.** Other empty disks can be encrypted too, if you choose them during the install. Each one is unlocked at boot by a key file that lives on the encrypted system disk, so it opens without a question, and your passphrase works as a fallback. (Phase 1, [steps 33 to 37](Phase-1-Base-system#data-disks).)
 - **The login keyring is stored without a password.** Apps keep their sign-ins in the login keyring. Because the disk underneath is encrypted, the keyring does not need a password of its own, and so it opens even when you log in with a fingerprint. (Phase 4, [steps 10 to 13](Phase-4-Dotfiles#the-login-keyring).)
 - **A fingerprint** can log you in, unlock the screen, and answer `sudo` and administrator prompts. (Phase 4, [steps 14 to 17](Phase-4-Dotfiles#fingerprint-and-shell).)
 
@@ -85,9 +85,11 @@ Each step says how to undo it, under "Way back".
 
 Do step 5 or step 6, not both.
 
-5. **A fresh install.** Boot the Arch ISO and run the installer as [Installing](Installing) describes. Three things to watch for:
+5. **A fresh install.** Boot the Arch ISO and run the installer as [Installing](Installing) describes. Things to watch for:
+   - The first question is your keyboard layout. Answer it correctly: the passphrase you type afterwards is typed in that layout, and so is the one you type at boot.
    - Phase 1 must *not* print the notice that the firmware is not in Setup Mode. If it does, step 4 did not take.
-   - Answer yes to `Encrypt`, and choose the passphrase with the keyboard layout you will have at boot.
+   - The disk list shows what each disk holds. With more than one disk there is no default: type the name of the disk to erase, and check it twice.
+   - Answer yes to `Encrypt`.
    - If Windows is on another disk, that disk must be listed as `left alone`, and you must never be asked about it.
    - Way back: nothing on the disk you chose is kept. The other disks are untouched.
 
@@ -139,17 +141,18 @@ Do step 5 or step 6, not both.
 
     It should show that the unified kernel image was booted, with Secure Boot on.
 
-11. **If the computer also runs Windows: check that it still starts** from the firmware's boot menu, and that an NVIDIA card still shows the firmware's screens. Both work because Microsoft's keys were enrolled next to yours.
+11. **If the computer also runs Windows: check that it still starts.** Windows on its own disk does not appear in Jupiter's boot menu; start it from the firmware's boot menu (usually F8, F11 or F12 at power-on). Also check that an NVIDIA card still shows the firmware's screens. Both work because Microsoft's keys were enrolled next to yours. The computer should start Jupiter by default, since "Linux Boot Manager" is put first in the boot order; if a firmware update changes that order, move it back in the firmware's setup.
     - Way back: "Restore Factory Keys" from step 4.
+    - If enrolling the keys failed because sbctl reported immutable files, see [Installer troubleshooting](Installer-troubleshooting#after-the-install).
 
 ### Fingerprint
 
-12. **Log in with a finger.** Phase 4 offered to enrol one if none was enrolled. At the login screen the field reads "Password, or Enter for a finger". Press Enter on the empty field and touch the reader, and you are logged in. Also check:
-    - A wrong finger three times is reported, and the password still works.
+12. **Log in with your fingerprint.** Phase 4 offered to enrol a fingerprint if none was enrolled. At the login screen the field reads "Password, or Enter for fingerprint". Press Enter on the empty field and touch the reader, and you are logged in. Also check:
+    - A fingerprint that is not recognised three times in a row is reported, and the password still works.
     - Typing the password logs you in at once, without waiting for the reader.
     - On a computer without a reader, Enter on the empty field says "No password entered!".
 
-13. **Check that your saved sign-ins survived a fingerprint login.** After logging in with a finger, apps that store their sign-in in the keyring, such as Nextcloud, should still be signed in. You can also ask for a stored secret directly, for example:
+13. **Check that your saved sign-ins survived a fingerprint login.** After logging in with your fingerprint, apps that store their sign-in in the keyring, such as Nextcloud, should still be signed in. You can also ask for a stored secret directly, for example:
 
     ```bash
     secret-tool lookup app nextcloud
@@ -167,7 +170,7 @@ Do step 5 or step 6, not both.
     pkexec true
     ```
 
-    For each, a finger should be enough, and the password should be asked after three misses or a short wait. Watch how the administrator prompt window asks for the finger; this could not be tested in the virtual machine.
+    For each, a fingerprint should be enough. The password should be asked after three misses, or after 10 seconds without a touch. Watch how the administrator prompt window asks for the fingerprint; this could not be tested in the virtual machine.
     - Way back for the login screen and `sudo`: the previous settings were kept as `/etc/pam.d/greetd~` and `/etc/pam.d/sudo~`. Put one back like this:
 
       ```bash

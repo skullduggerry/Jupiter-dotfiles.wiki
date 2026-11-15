@@ -7,9 +7,11 @@ Phase 4 turns the installed packages into the Jupiter desktop. It fetches [Jupit
 
 ## Fetching and linking the dotfiles
 
+Like phase 3, phase 4 only starts once there is a network connection.
+
 1. **The dotfiles are fetched** into `~/Jupiter-dotfiles`. If they are already there, they are updated instead; if the update fails, for example because you are offline, the installer warns and carries on with what is there.
    - Runs: `git clone` the first time, `git pull --ff-only` afterwards.
-2. **The copy is set to push over SSH**, while it keeps fetching over HTTPS. Fetching then needs no key, and pushing your own changes uses your SSH key. This is skipped if you set the push address to nothing ([Customising](Customising)).
+2. **Your copy of the dotfiles is set up to push over SSH**, while it keeps fetching over HTTPS. Fetching then needs no key, and pushing your own changes uses your SSH key. This is skipped if you set the push address to nothing ([Customising](Customising)).
    - Runs: `git remote set-url --push origin <address>`.
 3. **Everything in the dotfiles' `.config/` folder is linked into `~/.config/`**, and `.zshrc` into your home folder. Because these are links, editing a file in `~/Jupiter-dotfiles` changes the running desktop directly. If a file or folder of the same name is already there, it is moved to `~/.dotfiles-backup/<date>-<time>/` first, so nothing of yours is deleted. A link that is already correct is left alone.
 4. **Left-over links are removed**: links in `~/.config/` that point to something the dotfiles no longer contain.
@@ -40,21 +42,21 @@ The login keyring is where apps store passwords and sign-ins. Normally it is enc
 
 14. **The installer looks for a fingerprint reader.** If there is none, steps 15 to 17 are skipped.
     - Runs: `fprintd-list <user>`.
-15. **If no finger is enrolled yet, it asks** `Enroll a fingerprint, to log in, unlock, and for sudo and polkit? [Y/n]`, and, unless you say no, has you touch the reader several times. If enrolling fails, it warns and goes on; you can do it later with `fprintd-enroll`.
-16. **`sudo` is set to accept a fingerprint.** When sudo asks, touch the reader; after three failed tries or a short wait it asks for your password as before. The previous settings file is kept as `/etc/pam.d/sudo~`.
-    - Changes: the line `auth sufficient pam_fprintd.so` is added at the top of `/etc/pam.d/sudo`.
+15. **If no fingerprint is enrolled yet, it asks** `Enroll a fingerprint, to log in, unlock, and for sudo and polkit? [Y/n]`. If you press Enter or say yes, you touch the reader several times until it has recorded your fingerprint. If enrolling fails, it warns and goes on; you can do it later with `fprintd-enroll`.
+16. **`sudo` is set to accept a fingerprint.** When sudo asks, touch the reader. After three failed tries, or 10 seconds without a touch, it asks for your password as before. If an older version of the installer had already added a fingerprint line without these limits, the line is replaced. The previous settings file is kept as `/etc/pam.d/sudo~`.
+    - Changes: the line `auth sufficient pam_fprintd.so max-tries=3 timeout=10` is added at the top of `/etc/pam.d/sudo`.
 17. **The desktop's administrator prompts are set to accept a fingerprint** in the same way. These are the password windows that appear when an app needs administrator rights.
     - Changes: the same line is added at the top of `/etc/pam.d/polkit-1`.
 18. **zsh becomes your login shell**, if it is installed and not already yours.
     - Runs: `sudo chsh --shell /usr/bin/zsh <user>`.
 
-Steps 16 and 17 are done whenever there is a reader, even if you said no in step 15, so that a finger you enrol later works at once.
+Steps 16 and 17 are done whenever there is a reader, even if you said no in step 15, so that a fingerprint you enrol later works at once.
 
 ## Unlocking the disk with the TPM
 
-This part only happens on an encrypted system, and it comes last. Its aim is that the disk unlocks by itself at boot, on this computer, as long as nobody has tampered with how it boots. Until it succeeds, the disk simply asks for its passphrase at every boot. [Disk encryption](Disk-encryption) explains the idea.
+This part only happens on an encrypted system, and it comes last. The goal is a disk that unlocks by itself at boot, on this computer, as long as nobody has tampered with how it boots. Until it succeeds, the disk simply asks for its passphrase at every boot. [Disk encryption](Disk-encryption) explains the idea.
 
-When it goes through, you are asked three things, in this order: the disk's passphrase (step 22), the disk's passphrase a second time (step 24), and where to write a header backup (step 25).
+When it gets that far, you are asked three things, in this order: the disk's passphrase (step 22), the disk's passphrase a second time (step 24), and where to write a header backup (step 25).
 
 19. **The installer finds the encrypted system partition.** If the system is not encrypted, phase 4 ends here.
 20. **It checks for a TPM 2.0 chip.** If there is none, it says so and ends: the passphrase keeps unlocking the disk.
@@ -70,7 +72,7 @@ When it goes through, you are asked three things, in this order: the disk's pass
 
 22. **The disk is bound to the TPM.** The installer asks for the disk's passphrase and adds a second way to unlock the disk: a key that only this computer's TPM can release. The TPM only releases it when Secure Boot is in exactly the state it is in now, and only at the very start of the boot. If a firmware update has changed that state since the last time, this step binds the disk again. [Disk encryption](Disk-encryption#how-it-fits-together) says exactly what the key is bound to.
     - Runs: `sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=...` on the system partition.
-23. **The boot image is told to use the TPM, and to accept only this disk.** The disk's line in `/etc/crypttab` is extended, and the boot image is built again. With this, the early boot refuses any disk that merely pretends to be yours, before a passphrase could be typed into it. The previous file is kept as `/etc/crypttab~`. Sometimes the installer needs one more reboot to finish this; it then says `Reboot and run bootstrap.sh 4 again`.
+23. **The boot image is told to use the TPM, and to accept only this disk.** The disk's line in `/etc/crypttab` is extended, and the boot image is built again. With this, the early boot refuses any disk that merely pretends to be yours, before a passphrase could be typed into it. The previous file is kept as `/etc/crypttab~`. If building the boot image fails, the previous `/etc/crypttab` is put back, so that running phase 4 again tries the whole step again. Sometimes the installer needs one more reboot to finish this; it then says `Reboot and run bootstrap.sh 4 again`.
     - Runs: `sudo mkinitcpio --allpresets`.
 24. **A recovery key is created, the first time only.** It is a long generated key that unlocks the disk if the TPM refuses and you have forgotten the passphrase. It asks for the passphrase once more.
     - Runs: `sudo systemd-cryptenroll --recovery-key` on the system partition.

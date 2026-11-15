@@ -17,6 +17,19 @@ On the live ISO, starting again means phase 1 from the beginning, which erases t
 ~/Jupiter-installer/bootstrap.sh 2
 ```
 
+**`No network: phases 3 and 4 download packages and the dotfiles. Connect with nmtui ...`**
+There was no network connection after waiting 30 seconds, so nothing was started. This usually means the Wi-Fi from the live ISO was not carried over (see [phase 1](Phase-1-Base-system#setting-up-the-new-system), step 49). Connect, then run the installer again:
+
+```bash
+nmtui
+```
+
+Choose "Activate a connection", pick your network and type its password. Then:
+
+```bash
+~/Jupiter-installer/bootstrap.sh
+```
+
 **`run phases 3 and 4 as your own user, not as root`**
 Phases 3 and 4 set up your home folder. Log in as the user you created in phase 1 and run `bootstrap.sh` without `sudo`.
 
@@ -82,7 +95,7 @@ These appear during a normal install. They look like warnings or errors, but not
 | `Moved <path> to <path>` | A notice. A file of yours was in the way of a link and was moved to `~/.dotfiles-backup/` | Copy back anything you still need from there |
 | `wallust is missing: the first login after installing it renders the theme` | The theme tool was not installed in phase 3 | Install `wallust` (from the AUR). Until then apps keep their default colours |
 | `<name> stays the display manager` | Another login manager is already switched on, so Jupiter's login screen was installed but not switched on | See [Login screen](Login-screen) to switch |
-| `No fingerprint enrolled: run fprintd-enroll later` | Enrolling a finger failed or was cancelled | Run `fprintd-enroll` when you want to try again |
+| `No fingerprint enrolled: run fprintd-enroll later` | Enrolling a fingerprint failed or was cancelled | Run `fprintd-enroll` when you want to try again |
 | `The disk is not encrypted: the login keyring stays as it is, ...` | A notice. Nothing was changed about your keyring | Nothing |
 | `Your login keyring is encrypted with your password, ...: run bootstrap.sh 4 from the desktop ...` | The keyring can only be changed through a dialog window, and phase 4 is running in a text login | Log in to the desktop, open a terminal and run `~/Jupiter-installer/bootstrap.sh 4` |
 | `The login keyring is still encrypted (the dialog was cancelled, or a new password given): ...` | The dialog was closed without leaving the new password empty | Run phase 4 again and leave the new password empty |
@@ -95,7 +108,7 @@ Messages about unlocking the disk, at the end of phase 4 on an encrypted system.
 | `This firmware has no Secure Boot, which the TPM needs.` | Unlocking by TPM is not possible on this computer | Nothing. Keep typing the passphrase |
 | `This system has no Secure Boot keys of its own: ...` | The system was not installed by phase 1 with encryption, or the keys were deleted | Run `sudo sbctl create-keys`, then phase 4 again |
 | `Enrolled the Secure Boot keys, with Microsoft's`, then `Reboot, turn Secure Boot on ...` | Good news: the keys are now in the firmware | Reboot, switch Secure Boot on in the firmware's setup if it is not, then run phase 4 again |
-| `sbctl could not enrol the keys: see what it said above.` | The firmware refused the keys | Read sbctl's message above it. Often the firmware's setup needs its keys erased again |
+| `sbctl could not enrol the keys: see what it said above.` | The firmware refused the keys | Read sbctl's message above it. Usually the firmware still has some of its own keys: erase all Secure Boot keys in its setup again. If sbctl says some files are immutable, see "The keys cannot be enrolled" below |
 | `Secure Boot is off: ...` | Secure Boot has keys but is not enforcing them | Switch it on in the firmware's setup. If the firmware still has its factory keys, erase them first, then run phase 4 again |
 | `This boot did not start from the signed kernel image ...` | The computer was started some other way, for example from an old boot entry | Reboot and choose the normal Arch entry, then run phase 4 again |
 | `PCR 7 changed since the TPM was enrolled: enrolling it again` | A notice. A firmware update changed what the TPM checks, so the disk is bound again | Type the passphrase when asked |
@@ -112,6 +125,22 @@ Messages about unlocking the disk, at the end of phase 4 on an encrypted system.
 **You forgot the passphrase and the TPM does not unlock.** Type the recovery key from phase 4 at the passphrase prompt.
 
 **The boot waits about 10 seconds and a data disk is missing.** The disk is not connected. The system starts without it. If the disk is gone for good, remove its line from `/etc/crypttab` and from `/etc/fstab`.
+
+**The keys cannot be enrolled because files are immutable.** Some firmware keeps part of its old Secure Boot keys even after you erase them, and Linux then protects the files that hold them. If sbctl's message names immutable files, lift that protection and run phase 4 again:
+
+```bash
+sudo chattr -i /sys/firmware/efi/efivars/KEK-* /sys/firmware/efi/efivars/db-*
+```
+
+```bash
+~/Jupiter-installer/bootstrap.sh 4
+```
+
+**Windows does not appear in the boot menu.** That is expected when Windows is on a disk of its own: Jupiter's boot menu (systemd-boot) only lists systems on its own disk. Start Windows from the firmware's boot menu instead, which most computers open with F8, F11 or F12 right after power-on. It still starts with Secure Boot on, because Microsoft's keys were enrolled next to Jupiter's.
+
+**The computer starts something other than Jupiter.** The installer puts "Linux Boot Manager" first in the firmware's boot order. Some firmware changes that order after a firmware update or a reset to defaults. Open the firmware's setup and move "Linux Boot Manager" back to the top.
+
+**The Wi-Fi is not connected after the reboot.** Connect with `nmtui` ("Activate a connection"). Phase 1 only carries over password-protected Wi-Fi with a plain name ([step 49](Phase-1-Base-system#setting-up-the-new-system)).
 
 **The login screen does not appear.** Press Ctrl+Alt+F2 for a text login. [Login screen](Login-screen#switching-back) says how to go back to another login manager.
 

@@ -27,7 +27,7 @@ What `scripts/install-greeter.sh` installs into `/etc/greetd`, as root. Phase 4 
 
 1. **It picks the background**: what you chose in Settings → Lock Screen (a picture of its own, none, or the desktop's wallpaper). A picture that cannot be found is left out; a fresh install has no wallpaper yet.
 2. **greetd's settings**, `/etc/greetd/config.toml`: the login screen runs as the user `greeter` on the first virtual terminal.
-3. **The fingerprint helper**, `/etc/greetd/finger-asked`: a tiny script by which the login can tell "Enter on an empty password field", which asks for a finger, from a typed password.
+3. **The fingerprint helper**, `/etc/greetd/finger-asked`: a tiny script by which the login can tell "Enter on an empty password field", which asks for your fingerprint, from a typed password.
 4. **The login screen's Hyprland settings**: `hyprland.lua`, `monitors.lua` and `vconsole.lua` in `/etc/greetd/`.
 5. **Your monitor layout and keyboard layouts**, if you changed them in Settings: they are added to the two files from item 4, so the login screen looks and types like your desktop.
 6. **The login screen itself**, into `/etc/greetd/quickshell/`: its QML files and `greeter-env.py`.

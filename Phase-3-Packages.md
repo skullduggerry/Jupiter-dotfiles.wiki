@@ -4,6 +4,8 @@ Phase 3 installs the programs you want on top of the desktop: one list from Arch
 
 ## The steps
 
+Before phase 3 starts, the installer checks that there is a network connection, and stops with a clear message if there is none ([Installing](Installing#what-happens-when-you-start-it), step 7).
+
 1. **The AUR list is read.** If it names any package, the tools needed to build AUR packages, `base-devel` and `git`, are added to what step 5 installs.
 2. **The system is brought up to date.**
    - Runs: `sudo pacman -Syu --noconfirm`.

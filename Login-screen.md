@@ -16,9 +16,11 @@ It takes over at the next boot.
 
 Its session runs Hyprland, the greeter and D-Bus, and nothing else: `install-system.sh` gives the portals, PipeWire and the polkit agent a drop-in that skips them for the `greeter` user ([Boot time](Boot-time)).
 
-## Logging in with a finger
+## Logging in with your fingerprint
 
-Where fprintd finds a reader, the field says "Password, or Enter for a finger": Enter on the empty field asks the reader, and a typed password never waits on it. Phase 4 offers to enroll a finger. On an [encrypted disk](Disk-encryption) the login keyring is kept unencrypted, so it opens after a finger too; on an unencrypted one, a finger logs in with the keyring locked.
+Where the computer has a fingerprint reader, the password field says "Password, or Enter for fingerprint". Press Enter on the empty field, then touch the reader. Typing your password works as always and never waits for the reader. Phase 4 offers to enrol a fingerprint.
+
+On an [encrypted disk](Disk-encryption), the login keyring is stored without a password of its own, so it opens after a fingerprint login too. On an unencrypted disk, a fingerprint logs you in but leaves the keyring locked until you type your password.
 
 ## Updating it
 
