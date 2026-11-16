@@ -18,7 +18,7 @@ The idea is a chain. The firmware only starts software you signed, that software
 
    So the key is released only to your signed image, at the very start of the boot. (Phase 4, step 22.)
 
-5. **The early startup system accepts only your disk.** An attacker could swap in a disk of their own that claims to be yours, hoping you type your passphrase into their system. To prevent that, the signed image carries a fingerprint of your disk's key (the `fixate-volume-key` option in `/etc/crypttab`) and refuses any disk that does not match, before it asks for anything. (Phase 4, step 23.)
+5. **The early startup system accepts only your disk.** An attacker could swap in a disk of their own that claims to be yours, hoping you type your passphrase into their system. To prevent that, the signed image carries a fingerprint of your disk's key (the `fixate-volume-key` option in `/etc/crypttab`) and refuses any disk that does not match, before it asks for anything. An unencrypted disk cannot stand in either: the kernel's options name the root as `/dev/mapper/root`, which exists only once your encrypted disk has been unlocked, never by a file system's UUID, which any disk could copy. (Phase 4, step 23; phase 1, step 31.)
 
 6. **A recovery key and a header backup are the way out.** The recovery key is a long generated password that unlocks the disk if the TPM refuses and you have forgotten the passphrase. The header is the small part of the disk that holds all its keys; with a backup of it you can repair the disk if that part is ever damaged. (Phase 4, steps 24 and 25.)
 
@@ -27,6 +27,14 @@ Three more things build on the encrypted disk:
 - **Data disks.** Other empty disks can be encrypted too, if you choose them during the install. Each one is unlocked at boot by a key file that lives on the encrypted system disk, so it opens without a question, and your passphrase works as a fallback. (Phase 1, [steps 33 to 37](Phase-1-Base-system#data-disks).)
 - **The login keyring is stored without a password.** Apps keep their sign-ins in the login keyring. Because the disk underneath is encrypted, the keyring does not need a password of its own, and so it opens even when you log in with a fingerprint. (Phase 4, [steps 10 to 13](Phase-4-Dotfiles#the-login-keyring).)
 - **A fingerprint** can log you in, unlock the screen, and answer `sudo` and administrator prompts. (Phase 4, [steps 14 to 17](Phase-4-Dotfiles#fingerprint-and-shell).)
+
+### What this leaves to you
+
+The TPM releases the key to your signed image without a PIN. From then on, what stands between someone holding the computer and your files is the login screen. Three things follow:
+
+- **Set a password on the firmware's setup.** Without one, anyone can switch Secure Boot off there and start a program that asks for your passphrase the way the real prompt does. The real prompt only appears after a firmware update (see the table below); be suspicious of one that comes from nowhere.
+- **Install firmware updates** (`fwupdmgr refresh && fwupdmgr update`; [phase 3](Phase-3-Packages) installs `fwupd`). They carry the list of boot loaders Microsoft has withdrawn its signature from, which this computer would otherwise still start.
+- **Fingerprints are limited, not unlimited.** At the login screen, five fingerprints that do not match within a quarter of an hour switch the reader off for ten minutes, across reboots too; the screen says "Fingerprint not recognised: type the password". Your password keeps working and switches the reader back on. The lock screen falls back to the password after three.
 
 > [!NOTE]
 > Kernel lockdown (`lockdown=integrity`) is deliberately left off. It would refuse to load NVIDIA's driver, which Arch ships unsigned.
@@ -147,8 +155,9 @@ Do step 5 or step 6, not both.
 
 ### Fingerprint
 
-12. **Log in with your fingerprint.** Phase 4 offered to enrol a fingerprint if none was enrolled. At the login screen the field reads "Password, or Enter for fingerprint". Press Enter on the empty field and touch the reader, and you are logged in. Also check:
+12. **Log in with your fingerprint.** Phase 4 offered to enrol a fingerprint if none was enrolled. At the login screen the field reads "Password or fingerprint", and the reader waits for a touch as the screen opens; later, press Enter on the empty field and touch the reader. Also check:
     - A fingerprint that is not recognised three times in a row is reported, and the password still works.
+    - After five that are not recognised, Enter on the empty field says "Fingerprint not recognised: type the password" for ten minutes. Logging in with the password ends that at once.
     - Typing the password logs you in at once, without waiting for the reader.
     - On a computer without a reader, Enter on the empty field says "No password entered!".
 

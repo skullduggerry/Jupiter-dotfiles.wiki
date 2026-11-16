@@ -78,6 +78,9 @@ When it gets that far, you are asked three things, in this order: the disk's pas
     - Runs: `sudo systemd-cryptenroll --recovery-key` on the system partition.
 25. **A backup of the disk's header is offered**, if anything changed in steps 22 to 24. The header is the small part of the disk that holds all its keys; if it is damaged, nothing can unlock the disk. The installer asks `Write a header backup to (a new file; empty: skip):`. Give a path on a USB stick, or press Enter to skip. If nothing changed, it prints `The TPM unlocks the disk; nothing to change` instead.
 
+> [!NOTE]
+> On a system installed before the kernel's options named the root as `root=/dev/mapper/root`, phase 4 first rewrites `/etc/kernel/cmdline` to say so (the old file is kept as `cmdline~`) and builds the boot image again. It says `The kernel image now names the root as /dev/mapper/root`. This happens whether or not the TPM can be bound yet, and the TPM's key does not need enrolling again. [Disk encryption](Disk-encryption#how-it-fits-together), point 5, says why.
+
 > [!WARNING]
 > The recovery key in step 24 is shown once and stored nowhere. Write it down or photograph it, and keep it away from this computer.
 

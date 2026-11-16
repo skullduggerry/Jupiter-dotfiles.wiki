@@ -18,7 +18,9 @@ Its session runs Hyprland, the greeter and D-Bus, and nothing else: `install-sys
 
 ## Logging in with your fingerprint
 
-Where the computer has a fingerprint reader, the password field says "Password, or Enter for fingerprint". Press Enter on the empty field, then touch the reader. Typing your password works as always and never waits for the reader. Phase 4 offers to enrol a fingerprint.
+Where the computer has a fingerprint reader, the password field says "Password or fingerprint". The reader waits for a touch as the screen opens; after that, press Enter on the empty field, then touch the reader. Typing your password works as always. Phase 4 offers to enrol a fingerprint.
+
+Each scan gives you three tries. Fingerprints that do not match are counted: after five within a quarter of an hour the reader is switched off for ten minutes, even across a reboot, and the screen says "Fingerprint not recognised: type the password". Your password is not affected, and logging in with it switches the reader back on. A scan that simply times out is not counted.
 
 On an [encrypted disk](Disk-encryption), the login keyring is stored without a password of its own, so it opens after a fingerprint login too. On an unencrypted disk, a fingerprint logs you in but leaves the keyring locked until you type your password.
 

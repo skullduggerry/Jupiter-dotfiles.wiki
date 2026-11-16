@@ -75,7 +75,7 @@ These files are written into the new system before any package is installed, bec
 | 28 | `/etc/vconsole.conf` | `KEYMAP=` and your keymap, plus the matching layout for graphical programs (`XKBLAYOUT` and related lines), looked up in systemd's table of keymaps |
 | 29 | `/etc/systemd/zram-generator.conf` | `[zram0]`, which turns on compressed swap in memory. There is no swap partition |
 | 30 | `/etc/localtime` | A link to your time zone |
-| 31 | `/etc/kernel/cmdline` | *Encrypted system only.* The options the kernel starts with: which file system is the root (`root=UUID=...`, `rootflags=subvol=@`), `rw`, `zswap.enabled=0` because zram is used instead, and `quiet loglevel=3` for a boot without scrolling messages |
+| 31 | `/etc/kernel/cmdline` | *Encrypted system only.* The options the kernel starts with: which device is the root (`root=/dev/mapper/root`, the unlocked disk, never a file system's UUID, which an unencrypted disk could copy; `rootflags=subvol=@`), `rw`, `zswap.enabled=0` because zram is used instead, and `quiet loglevel=3` for a boot without scrolling messages |
 | 32 | `/etc/mkinitcpio.d/linux.preset` | *Encrypted system only.* Tells mkinitcpio to build a single file, `/boot/EFI/Linux/arch-linux.efi`, that holds the kernel, the initramfs and the options from step 31. One file can be signed as a whole for Secure Boot |
 
 ## Data disks

@@ -51,6 +51,7 @@ From `packages/pacman.txt`:
 | Apps | `docker`, `nextcloud-client`, `zed`, `obsidian`, `keepassxc`, `prismlauncher`, `btop`, `fastfetch`, `steam`, `mpv`, `android-tools` |
 | KDE Connect, to link a phone | `kdeconnect`, `sshfs`, `oxygen-sounds` |
 | Firewall | `ufw` |
+| Firmware updates, with Secure Boot's list of revoked boot loaders; running them is yours (`fwupdmgr refresh && fwupdmgr update`) | `fwupd` |
 | Tools for working on Jupiter itself ([Development](Development)) | `ruff`, `mypy`, `python-types-python-dateutil`, `python-coverage`, `shellcheck`, `shfmt`, `stylua`, `lua-language-server` |
 | Tools for testing the installer in a virtual machine | `qemu-system-x86`, `swtpm`, `edk2-ovmf` |
 
