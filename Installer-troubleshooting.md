@@ -112,11 +112,12 @@ Messages about unlocking the disk, at the end of phase 4 on an encrypted system.
 | `Secure Boot is off: ...` | Secure Boot has keys but is not enforcing them | Switch it on in the firmware's setup. If the firmware still has its factory keys, erase them first, then run phase 4 again |
 | `This boot did not start from the signed kernel image ...` | The computer was started some other way, for example from an old boot entry | Reboot and choose the normal Arch entry, then run phase 4 again |
 | `PCR 7 changed since the TPM was enrolled: enrolling it again` | A notice. A firmware update changed what the TPM checks, so the disk is bound again | Type the passphrase when asked |
+| `The TPM was reset since it was enrolled: enrolling it again` | A notice. The TPM was cleared (from Windows, say) or switched off and on in the firmware's setup, so it no longer has the key the disk was bound to | Type the passphrase when asked |
 | `Reboot and run bootstrap.sh 4 again: the volume key's hash is measured from the next boot on` | One protection could not be completed in this boot | Reboot and run phase 4 once more |
 
 ## After the install
 
-**The disk suddenly asks for its passphrase at boot.** This is expected after a firmware update: the TPM noticed that the boot changed and holds the key back. Type the passphrase, log in and run phase 4 again:
+**The disk suddenly asks for its passphrase at boot.** This is expected after a firmware update: the TPM noticed that the boot changed and holds the key back. It also happens when the TPM was cleared or reset, from Windows or in the firmware's setup. If `systemd-analyze has-tpm2` says `no`, the firmware has switched the TPM off: switch it on in the firmware's setup first. Type the passphrase, log in and run phase 4 again:
 
 ```bash
 ~/Jupiter-installer/bootstrap.sh 4
